@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HVAC &amp; Water Apprentice Tool</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --btn: #0284c7;
+      --border: #334155;
+      --ok: #22c55e;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --btn: #0369a1;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    h1 { font-size: 1.05rem; }
+    .sub { font-size: 0.75rem; color: var(--muted); }
+    main { max-width: 560px; margin: 0 auto; padding: 12px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    h2 { font-size: 1.02rem; margin-bottom: 10px; }
+    h3 { font-size: 0.9rem; color: var(--accent); margin-bottom: 8px; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1rem; margin-bottom: 10px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .res { display: flex; justify-content: space-between; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.92rem; }
+    .res.col { flex-direction: column; gap: 6px; }
+    button { min-height: 44px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-weight: 600; padding: 0 10px; cursor: pointer; }
+    button.primary, button.active { background: var(--btn); color: #fff; border: none; }
+    .list { list-style: none; margin: 10px 0; }
+    .list li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .list input { width: 22px; height: 22px; min-height: 22px; margin: 0; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .flash { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-height: 165px; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 10px; cursor: pointer; }
+    .ans { color: var(--ok); border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+    .hide { display: none; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); }
+    nav button { border: none; border-radius: 0; background: none; color: var(--muted); font-size: 0.75rem; padding: 4px; }
+    nav button.active { background: none; color: var(--accent); border-top: 3px solid var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>HVAC &amp; Water Field Tool</h1>
+      <div class="sub">Apprentice Calculators &amp; EPA 608</div>
+    </div>
+    <button type="button" id="themeBtn" aria-label="Toggle Theme">☀️/🌙</button>
+  </header>
+
+  <main>
+    <section id="t-ref" class="tab active">
+      <div class="card">
+        <h2>Superheat &amp; Subcooling</h2>
+        <label for="refSel">Refrigerant</label>
+        <select id="refSel">
+          <option value="R-410A">R-410A (A1)</option>
+          <option value="R-454B">R-454B (A2L)</option>
+          <option value="R-32">R-32 (A2L)</option>
+          <option value="R-22">R-22 (A1)</option>
+        </select>
+      </div>
+      <div class="card">
+        <h3>Suction Side (Superheat)</h3>
+        <div class="row2">
+          <div><label for="sPsi">Suction PSIG</label><input type="number" id="sPsi" placeholder="118" step="0.1" /></div>
+          <div><label for="sTmp">Line Temp (°F)</label><input type="number" id="sTmp" placeholder="52" step="0.1" /></div>
+        </div>
+        <div class="res" id="shOut"><span>Sat: <b>-- °F</b></span><span>Superheat: <b>-- °F</b></span></div>
+      </div>
+      <div class="card">
+        <h3>Liquid Side (Subcooling)</h3>
+        <div class="row2">
+          <div><label for="lPsi">Liquid PSIG</label><input type="number" id="lPsi" placeholder="340" step="0.1" /></div>
+          <div><label for="lTmp">Line Temp (°F)</label><input type="number" id="lTmp" placeholder="95" step="0.1" /></div>
+        </div>
+        <div class="res" id="scOut"><span>Sat: <b>-- °F</b></span><span>Subcooling: <b>-- °F</b></span></div>
+      </div>
+    </section>
+
+    <section id="t-air" class="tab">
+      <div class="card">
+        <h2>Delta-T (Air Split)</h2>
+        <div class="row2" style="margin-bottom:10px;">
+          <button type="button" class="mBtn active" data-m="cool">❄️ Cooling</button>
+          <button type="button" class="mBtn" data-m="heat">🔥 Heating</button>
+        </div>
+        <div class="row2">
+          <div><label for="rTmp">Return Air (°F)</label><input type="number" id="rTmp" placeholder="75" step="0.1" /></div>
+          <div><label for="supTmp">Supply Air (°F)</label><input type="number" id="supTmp" placeholder="56" step="0.1" /></div>
+        </div>
+        <div class="res col" id="dtOut"><div>Delta-T: <b>-- °F</b></div><div class="sub">Enter return &amp; supply temps</div></div>
+      </div>
+    </section>
+
+    <section id="t-h2o" class="tab">
+      <div class="card">
+        <h3>Cooling Tower / Boiler Cycles</h3>
+        <div class="row2">
+          <div><label for="sysTds">System TDS / Cond.</label><input type="number" id="sysTds" placeholder="1200" step="1" /></div>
+          <div><label for="makTds">Makeup Water TDS</label><input type="number" id="makTds" placeholder="300" step="1" /></div>
+        </div>
+        <div class="res col" id="cycOut"><div>Cycles of Conc.: <b>--</b></div><div class="sub">Target is typically 3.0 to 6.0 cycles</div></div>
+      </div>
+      <div class="card">
+        <h3>Sanitization / Chlorine Dosing</h3>
+        <div class="row2">
+          <div><label for="galIn">System Gallons</label><input type="number" id="galIn" placeholder="500" step="1" /></div>
+          <div><label for="ppmIn">Desired PPM</label><input type="number" id="ppmIn" placeholder="50" step="1" /></div>
+        </div>
+        <div class="res col" id="dosOut"><div>Bleach (8.25%): <b>-- fl oz</b></div><div class="sub">12.5% Liquid Chlorine: <b>-- fl oz</b></div></div>
+      </div>
+    </section>
+
+    <section id="t-pm" class="tab">
+      <div class="card">
+        <h2>Field Checklists</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+          <button type="button" class="pmBtn active" data-pm="ac">A/C &amp; HP</button>
+          <button type="button" class="pmBtn" data-pm="furn">Furnace</button>
+          <button type="button" class="pmBtn" data-pm="h2o">Water/Boiler</button>
+        </div>
+        <ul id="pmList" class="list"></ul>
+        <div class="row2">
+          <button type="button" id="copyBtn" class="primary">📋 Copy Summary</button>
+          <button type="button" id="rstBtn">Reset</button>
+        </div>
+        <div id="msg" class="sub" style="color:var(--ok);margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <section id="t-epa" class="tab">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h2 style="margin:0;">EPA 608 Study</h2>
+          <span id="mCount" class="sub">0/10 Mastered</span>
+        </div>
+        <div class="filters">
+          <button type="button" class="fBtn active" data-c="All">All</button>
+          <button type="button" class="fBtn" data-c="Core">Core</button>
+          <button type="button" class="fBtn" data-c="Type I">Type I</button>
+          <button type="button" class="fBtn" data-c="Type II">Type II</button>
+          <button type="button" class="fBtn" data-c="Type III">Type III</button>
+        </div>
+        <div id="cardBox" class="flash">
+          <div id="cCat" class="sub" style="color:var(--accent);font-weight:700;">CORE</div>
+          <div id="cQ" style="font-weight:600;margin:10px 0;"></div>
+          <div id="cA" class="ans hide"></div>
+          <div class="sub">Tap card to flip answer</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="prevBtn" style="flex:1;">← Prev</button>
+          <button type="button" id="mastBtn" class="primary" style="flex:2;">✓ Mastered</button>
+          <button type="button" id="nextBtn" style="flex:1;">Next →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" class="nBtn active" data-t="t-ref">🌡️ Refrig</button>
+    <button type="button" class="nBtn" data-t="t-air">💨 Air</button>
+    <button type="button" class="nBtn" data-t="t-h2o">💧 Water</button>
+    <button type="button" class="nBtn" data-t="t-pm">✅ PM List</button>
+    <button type="button" class="nBtn" data-t="t-epa">📘 EPA</button>
+  </nav>
+
+  <script src="calculations.js?v=2"></script>
+  <script src="epaData.js?v=2"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
